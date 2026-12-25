@@ -150,10 +150,10 @@ App 在真机上调试时，`localhost` 指向手机本身而不是开发电脑�
 
 ## 使用 curl 测试所有接口
 
-先将 `BASE_URL` 设置为本地地址或部署后的真实服务地址：
+在一个终端中设置 API 根地址并保持该终端会话；部署后将地址换成 Render 实际 URL：
 
 ```bash
-BASE_URL=http://localhost:3000
+export BASE_URL=http://localhost:3000
 ```
 
 健康检查与公开接口：
@@ -168,24 +168,16 @@ curl -i "$BASE_URL/api/activities"
 登录并保存 Token，然后访问需要认证的接口：
 
 ```bash
-TOKEN=$(curl -s -X POST "$BASE_URL/api/login" \\
-  -H 'Content-Type: application/json' \\
-  -d '{"username":"20260001","password":"123456"}' | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).token')
-
+TOKEN=$(curl -s -X POST "$BASE_URL/api/login" -H 'Content-Type: application/json' -d '{"username":"20260001","password":"123456"}' | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).token')
 curl -i "$BASE_URL/api/student/timetable" -H "Authorization: Bearer $TOKEN"
 curl -i "$BASE_URL/api/student/grades" -H "Authorization: Bearer $TOKEN"
-curl -i -X POST "$BASE_URL/api/repair" \\
-  -H "Authorization: Bearer $TOKEN" \\
-  -H 'Content-Type: application/json' \\
-  -d '{"title":"宿舍灯具损坏","description":"寝室顶灯无法点亮","location":"学生公寓 3 号楼 205"}'
+curl -i -X POST "$BASE_URL/api/repair" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"title":"宿舍灯具损坏","description":"寝室顶灯无法点亮","location":"学生公寓 3 号楼 205"}'
 ```
 
 注册新账号：
 
 ```bash
-curl -i -X POST "$BASE_URL/api/register" \\
-  -H 'Content-Type: application/json' \\
-  -d '{"username":"20260002","password":"abcdef","name":"李四"}'
+curl -i -X POST "$BASE_URL/api/register" -H 'Content-Type: application/json' -d '{"username":"20260002","password":"abcdef","name":"李四"}'
 ```
 
 认证接口不带 Token 可验证 401；重复注册可验证 409；错误 JSON 或缺少必填字段可验证 400。
