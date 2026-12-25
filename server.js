@@ -50,7 +50,8 @@ function sendError(res, status, message) {
 }
 
 function requireFields(body, fields) {
-  return fields.every((field) => typeof body[field] === 'string' && body[field].trim().length > 0);
+  return body !== null && typeof body === 'object' && !Array.isArray(body)
+    && fields.every((field) => typeof body[field] === 'string' && body[field].trim().length > 0);
 }
 
 function authenticate(req, res, next) {

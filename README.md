@@ -168,23 +168,23 @@ curl -i "$BASE_URL/api/activities"
 登录并保存 Token，然后访问需要认证的接口：
 
 ```bash
-TOKEN=$(curl -s -X POST "$BASE_URL/api/login" \
-  -H 'Content-Type: application/json' \
-  -d '{"username":"20260001","password":"123456"}' | node -pe 'JSON.parse(fs.readFileSync(0, "utf8")).token')
+TOKEN=$(curl -s -X POST "$BASE_URL/api/login" \\
+  -H 'Content-Type: application/json' \\
+  -d '{"username":"20260001","password":"123456"}' | node -pe 'JSON.parse(require("node:fs").readFileSync(0, "utf8")).token')
 
 curl -i "$BASE_URL/api/student/timetable" -H "Authorization: Bearer $TOKEN"
 curl -i "$BASE_URL/api/student/grades" -H "Authorization: Bearer $TOKEN"
-curl -i -X POST "$BASE_URL/api/repair" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H 'Content-Type: application/json' \
+curl -i -X POST "$BASE_URL/api/repair" \\
+  -H "Authorization: Bearer $TOKEN" \\
+  -H 'Content-Type: application/json' \\
   -d '{"title":"宿舍灯具损坏","description":"寝室顶灯无法点亮","location":"学生公寓 3 号楼 205"}'
 ```
 
 注册新账号：
 
 ```bash
-curl -i -X POST "$BASE_URL/api/register" \
-  -H 'Content-Type: application/json' \
+curl -i -X POST "$BASE_URL/api/register" \\
+  -H 'Content-Type: application/json' \\
   -d '{"username":"20260002","password":"abcdef","name":"李四"}'
 ```
 
@@ -196,7 +196,7 @@ curl -i -X POST "$BASE_URL/api/register" \
 2. 登录 Render，选择 **New +** → **Web Service**，连接 GitHub 并选择 `wmx1l/apidelu` 仓库。
 3. 选择 Node 环境，配置 **Build Command** 为 `npm install`，**Start Command** 为 `npm start`。Render 会注入 `PORT`，应用已监听该端口及 `0.0.0.0`，无需将端口写死，也无需添加静态站点配置。
 4. 选择实例计划并点击 **Create Web Service**。等待 Render 构建和部署日志显示成功；若构建失败，先按日志修复后重新部署。
-5. 部署成功后，在 Render 服务页面查找 **公開 URL / URL**（通常形如 `https://服务名.onrender.com`）。这才是实际公网 API 根地址；本 README 不预设或伪造某个部署 URL。
+5. 部署成功后，在 Render 服务页面查找 **公网 URL / URL**（通常形如 `https://服务名.onrender.com`）。这才是实际公网 API 根地址；本 README 不预设或伪造某个部署 URL。
 6. 将该地址与 `/health` 拼接并访问，例如 `https://你的实际服务名.onrender.com/health`。确认返回 `status: "ok"` 后，把公网根地址配置为 App 的 `apiBase`，并用上面的 curl 示例逐项测试。免费实例可能休眠，首次唤醒请求会稍慢。
 
 可选地，在 Render 环境变量中设置 `CORS_ORIGIN` 为你的前端来源。请勿将演示账号用于真实校园数据或生产认证。
